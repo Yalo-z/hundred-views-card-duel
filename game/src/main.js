@@ -1,5 +1,5 @@
 // Bootstrap, input (mouse + keyboard), synthesized pluck sounds, shot staging.
-import { BOARD, H, W } from './config.js';
+import { BOARD, H, MOTIFS, W } from './config.js';
 import { SCREEN, legalCells, newGame, playerPlace, preview, rivalMove, swapCard, useWild } from './game.js';
 import { BUTTONS, PLAY_BTN, draw, handRect } from './render.js';
 
@@ -24,8 +24,11 @@ function pluck(freq, dur = 0.18, gain = 0.12) {
   } catch { /* sound is optional */ }
 }
 const announce = () => {
+  const card = g.hand[g.selected];
   status.textContent = g.screen === SCREEN.PLAY
-    ? `You ${g.score}, rival ${g.rivalScore}. ${g.turn === 'you' ? 'Your print.' : 'Rival printing.'}`
+    ? `You ${g.score}, rival ${g.rivalScore}. ${g.turn === 'you'
+      ? `Your print. Selected card ${g.selected + 1}: ${card.wild ? 'Gold Foil' : MOTIFS[card.motif]} value ${card.value}.`
+      : 'Rival printing.'}`
     : g.screen;
 };
 
