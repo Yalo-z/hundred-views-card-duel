@@ -3,9 +3,9 @@ import { BOARD, EDGES, GOLD, GOLD_CELLS, H, INK, PAPER, TARGET, VERMILION, W, bo
 import { circle, drawCard, edgePip, rr } from './art.js';
 import { SCREEN, legalCells, preview } from './game.js';
 
-export const HAND_Y = 602, HAND_W = 98, HAND_H = 98;
+export const HAND_Y = 594, HAND_W = 100, HAND_H = 100;
 export const handRect = (i) => ({ x: 640 - (3 * HAND_W + 2 * 20) / 2 + i * (HAND_W + 20), y: HAND_Y, w: HAND_W, h: HAND_H });
-export const rivalRect = (i) => ({ x: 640 - (3 * 78 + 2 * 14) / 2 + i * 92, y: 34, w: 78, h: 78 });
+export const rivalRect = (i) => ({ x: 640 - (3 * 78 + 2 * 14) / 2 + i * 92, y: 32, w: 74, h: 74 });
 export const BUTTONS = [
   { id: 'swap', x: 36, y: 574, w: 160, h: 46, label: 'Swap card' },
   { id: 'wild', x: 212, y: 574, w: 160, h: 46, label: 'Gold Foil' },
@@ -44,7 +44,17 @@ function backdrop(ctx, t) {
     ctx.fillStyle = i % 4 ? 'rgba(242,180,200,0.32)' : 'rgba(217,164,65,0.35)'; ctx.fill();
     ctx.restore();
   }
-  // gold double frame
+  for (let i = 0; i < 70; i++) {
+    const dx = (i * 211) % W, dy = (i * 137) % H;
+    circle(ctx, dx, dy, i % 5 ? 1.6 : 2.6, 'rgba(246,214,124,0.28)');
+  }
+  ctx.strokeStyle = 'rgba(217,164,65,0.35)'; ctx.lineWidth = 2;
+  for (let i = 0; i < 7; i++) {
+    ctx.beginPath(); ctx.moveTo(28, 692);
+    ctx.lineTo(28 + 150 * Math.cos(-0.25 - i * 0.16), 692 + 150 * Math.sin(-0.25 - i * 0.16)); ctx.stroke();
+  }
+  ctx.beginPath(); ctx.arc(28, 692, 150, -1.25, -0.2); ctx.stroke();
+  // gold double frame (lacquer tray edge)
   ctx.strokeStyle = GOLD; ctx.lineWidth = 3; ctx.strokeRect(10, 10, W - 20, H - 20);
   ctx.strokeStyle = 'rgba(217,164,65,0.4)'; ctx.lineWidth = 1.2; ctx.strokeRect(18, 18, W - 36, H - 36);
 }
@@ -79,12 +89,20 @@ function board(ctx, g) {
       drawCard(ctx, x + inset, y + inset, s * pop, s * pop, g.board[i]);
     } else {
       rr(ctx, x, y, s, s, 12);
-      ctx.fillStyle = GOLD_CELLS.includes(i) ? '#7a5c22' : '#4c3b2e';
+      ctx.fillStyle = GOLD_CELLS.includes(i) ? '#8a6a26' : '#e9dcba';
       ctx.fill();
-      ctx.strokeStyle = legal.includes(i) ? 'rgba(246,214,124,0.95)' : 'rgba(243,229,195,0.25)';
-      ctx.lineWidth = legal.includes(i) ? 2.6 : 1.4; ctx.stroke();
-      if (GOLD_CELLS.includes(i)) text(ctx, 'x2', x + s / 2, y + s / 2, 30, GOLD, 'center', true);
-      else if (legal.includes(i)) circle(ctx, x + s / 2, y + s / 2, 6, 'rgba(246,214,124,0.9)');
+      ctx.save(); rr(ctx, x, y, s, s, 12); ctx.clip();
+      ctx.strokeStyle = 'rgba(36,86,166,0.20)'; ctx.lineWidth = 2;
+      for (let row = 0; row < 4; row++) for (let col = 0; col < 4; col++) {
+        ctx.beginPath();
+        ctx.arc(x + 14 + col * 24 + (row % 2) * 12, y + 18 + row * 24, 13, Math.PI, 0);
+        ctx.stroke();
+      }
+      circle(ctx, x + s / 2, y + s / 2, 17, 'rgba(199,62,46,0.13)');
+      ctx.restore();
+      ctx.strokeStyle = legal.includes(i) ? '#f6d67c' : 'rgba(217,164,65,0.75)';
+      ctx.lineWidth = legal.includes(i) ? 3.4 : 1.8; ctx.stroke();
+      if (GOLD_CELLS.includes(i)) text(ctx, 'x2', x + s / 2, y + s / 2, 34, '#fff3cf', 'center', true);
     }
     if (i === g.cursor && g.screen === SCREEN.PLAY) {
       rr(ctx, x - 4, y - 4, s + 8, s + 8, 14);
@@ -110,9 +128,13 @@ function board(ctx, g) {
       ctx.beginPath();
       if (horiz) { ctx.moveTo(x + s - 16, my); ctx.lineTo(x + s + BOARD.gap + 16, my); }
       else { ctx.moveTo(mx, y + s - 16); ctx.lineTo(mx, y + s + BOARD.gap + 16); }
-      ctx.strokeStyle = '#f6d67c'; ctx.lineWidth = 5; ctx.lineCap = 'round'; ctx.stroke();
-      circle(ctx, mx, my, 8, VERMILION);
-      circle(ctx, mx, my, 3.5, '#f6d67c');
+      ctx.strokeStyle = 'rgba(246,214,124,0.35)'; ctx.lineWidth = 13; ctx.lineCap = 'round'; ctx.stroke();
+      ctx.beginPath();
+      if (horiz) { ctx.moveTo(x + s - 16, my); ctx.lineTo(x + s + BOARD.gap + 16, my); }
+      else { ctx.moveTo(mx, y + s - 16); ctx.lineTo(mx, y + s + BOARD.gap + 16); }
+      ctx.strokeStyle = '#f6d67c'; ctx.lineWidth = 6; ctx.stroke();
+      circle(ctx, mx, my, 11, VERMILION);
+      circle(ctx, mx, my, 5, '#f6d67c');
     }
   }
   // expected points inside every legal square for the selected card
@@ -121,8 +143,8 @@ function board(ctx, g) {
       if (i === g.hover) continue;
       const { x, y } = cellXY(i);
       const p = preview(g, g.hand[g.selected], i);
-      if (p) text(ctx, `+${p.pts}`, x + BOARD.cell / 2, y + BOARD.cell - 16, 19,
-        p.bridges.length >= 2 ? '#f6d67c' : 'rgba(243,229,195,0.85)', 'center', true);
+      if (p) text(ctx, `+${p.pts}`, x + BOARD.cell / 2, y + BOARD.cell / 2, 27,
+        p.bridges.length >= 2 ? '#b3541e' : '#5a4632', 'center', true);
     }
   }
   // hover preview: ghost card + points
@@ -158,7 +180,9 @@ function board(ctx, g) {
     ctx.strokeStyle = GOLD; ctx.lineWidth = 2; ctx.stroke();
     text(ctx, `+${g.burst.pts}`, ax, ay - 28 - rise, 36, '#f6d67c', 'center', true);
     if (g.burst.bridges.length >= 2)
-      text(ctx, `RESONANCE x${g.burst.bridges.length}`, ax, ay + 8 - rise, 22, '#ffffff', 'center', true);
+      rr(ctx, ax - 118, ay - 2 - rise, 236, 40, 20); ctx.fillStyle = VERMILION; ctx.fill();
+      ctx.strokeStyle = '#f6d67c'; ctx.lineWidth = 2; ctx.stroke();
+      text(ctx, `RESONANCE x${g.burst.bridges.length}`, ax, ay + 19 - rise, 26, '#ffffff', 'center', true);
   }
 }
 
@@ -177,10 +201,10 @@ function leftRail(ctx, g) {
     'Gold x2 squares double a print.',
     'Out-print the Rival Painter!',
   ];
-  lines.forEach((s, i) => text(ctx, s, 56, 350 + i * 27, 16.5, PAPER));
+  lines.forEach((s, i) => text(ctx, s, 56, 346 + i * 24, 16.5, PAPER));
   EDGES.forEach((e, i) => {
-    edgePip(ctx, 70 + i * 84, 472, i, 17);
-    text(ctx, e.name, 70 + i * 84, 498, 14, '#c9d2f2', 'center', true);
+    edgePip(ctx, 70 + i * 84, 484, i, 15);
+    text(ctx, e.name, 70 + i * 84, 508, 14, '#c9d2f2', 'center', true);
   });
   for (const b of BUTTONS.slice(0, 2)) {
     const off = (b.id === 'swap' && g.swaps <= 0) || (b.id === 'wild' && g.wildUsed);
@@ -218,7 +242,7 @@ function hands(ctx, g) {
     const r = rivalRect(i);
     drawCard(ctx, r.x, r.y, r.w, r.h, card);
   });
-  text(ctx, 'YOUR HAND — click a card, then a glowing square', 640, 588, 15, '#f6d67c', 'center', true);
+  text(ctx, 'YOUR HAND — click a card, then a glowing square', 640, 568, 15, '#f6d67c', 'center', true);
   g.hand.forEach((card, i) => {
     const r = handRect(i), lift = i === g.selected ? -8 : 0;
     drawCard(ctx, r.x, r.y + lift, r.w, r.h, card, { selected: i === g.selected });

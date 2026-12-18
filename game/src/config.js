@@ -1,6 +1,6 @@
 // Shared layout and palette for Hundred Views — a woodblock card duel.
 export const W = 1280, H = 720;
-export const BOARD = { x: 422, y: 128, cell: 104, gap: 7, n: 4 };
+export const BOARD = { x: 434, y: 122, cell: 98, gap: 7, n: 4 };
 export const boardSize = BOARD.n * BOARD.cell + (BOARD.n - 1) * BOARD.gap;
 export const cellXY = (i) => ({
   x: BOARD.x + (i % 4) * (BOARD.cell + BOARD.gap),
